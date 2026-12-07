@@ -102,20 +102,6 @@ h2.dayhead{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:
 .formgrid .field.full{grid-column:1/-1}
 .rowbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .rowbtns .btn{flex:1}
-section.guide{margin-top:30px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px}
-section.guide h3{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin:0 0 8px;letter-spacing:.02em}
-section.guide h4{margin:16px 0 4px;font-size:16px}
-section.guide p,section.guide li{font-size:15px}
-section.guide ol{margin:4px 0 8px;padding-left:22px}
-section.guide li{margin-bottom:5px}
-.note{background:var(--surface2);border-radius:10px;padding:10px 12px;font-size:14px}
-.dlstatus{font-size:14px;font-weight:600;margin:10px 0 0;min-height:20px}
-.dlstatus:empty{margin:0;min-height:0}
-.dlbox{margin-top:12px;border:1.5px solid var(--accent);border-radius:10px;padding:12px;background:var(--surface)}
-.dlbox p{margin:0 0 8px;font-size:14.5px}
-.dlbox textarea{width:100%;min-height:130px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.4;resize:vertical}
-.dlbox .rowbtns{margin-top:10px}
-.filein{display:none}
 .foot{color:var(--muted);font-size:13px;text-align:center;margin-top:26px}
 @media (max-width:560px){
   .formgrid{grid-template-columns:1fr 1fr 1fr}
@@ -144,43 +130,6 @@ section.guide li{margin-bottom:5px}
 
   <h2 class="dayhead" id="dayHead"></h2>
   <div id="dayBody"></div>
-
-  <section class="guide">
-    <h3>Put this on your home screen</h3>
-    <p>This page is a single self-contained file. Host it free, then add it to your home screen and it opens full-screen like its own app. Your workouts save in the browser on that phone.</p>
-    <h4>1 · Get the file online (GitHub Pages)</h4>
-    <ol>
-      <li>Tap <strong>Download this file</strong> below and save it as <strong>index.html</strong>. If nothing downloads (some in-app browsers block it), a box appears with the file ready to copy instead.</li>
-      <li>On github.com, create a new public repository (for example <em>workout-tracker</em>).</li>
-      <li>Upload <strong>index.html</strong> to the repository.</li>
-      <li>In the repo, open <strong>Settings → Pages</strong>, set the source to the <strong>main</strong> branch, and save. GitHub gives you a link like <em>yourname.github.io/workout-tracker</em>.</li>
-    </ol>
-    <h4>2 · Add it to your iPhone home screen</h4>
-    <ol>
-      <li>Open that link in <strong>Safari</strong>.</li>
-      <li>Tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.</li>
-      <li>Name it “Workouts” and tap <strong>Add</strong>. It now has its own icon and opens full-screen.</li>
-    </ol>
-    <p class="note">On Android, open the link in Chrome, tap the ⋮ menu, then <strong>Add to Home screen</strong> / <strong>Install app</strong>.</p>
-    <h4>Back up your data</h4>
-    <p>Your log lives in this browser on this phone — it doesn't sync anywhere. Use <strong>Export data</strong> now and then to keep a backup file, and <strong>Import data</strong> to restore it (for example on a new phone, after opening the home-screen app there).</p>
-    <div class="rowbtns">
-      <button class="btn primary" id="dlFile">⬇ Download this file</button>
-      <button class="btn" id="expData">Export data</button>
-      <button class="btn" id="impBtn">Import data</button>
-      <input type="file" class="filein" id="impFile" accept="application/json,.json" />
-    </div>
-    <p class="dlstatus" id="dlStatus" role="status" aria-live="polite"></p>
-    <div class="dlbox" id="dlBox" hidden>
-      <p><strong>Browser blocked the automatic download?</strong> No problem — the file is ready below. Tap <strong>Copy the file</strong>, then on GitHub choose <strong>Add file → Create new file</strong>, name it <strong>index.html</strong>, and paste. Or tap <strong>Open the file</strong> and use your browser's Share menu to save it.</p>
-      <textarea id="dlText" readonly aria-label="File contents — tap Copy the file, or select all and copy"></textarea>
-      <div class="rowbtns">
-        <button class="btn primary" id="dlCopy">Copy the file</button>
-        <button class="btn" id="dlOpen">Open the file</button>
-        <button class="btn" id="dlHide">Hide</button>
-      </div>
-    </div>
-  </section>
 
   <p class="foot">Standalone version — separate from your Muse Workout Tracker. Data is stored only in this browser.</p>
 </div>
@@ -556,100 +505,6 @@ function alertMsg(m){
   el.textContent = m;
   el.style.color = "var(--accent)";
   setTimeout(function(){ el.style.color = ""; render(); }, 2200);
-}
-
-/* ---------- Download / export / import ---------- */
-var lastDlText = "", lastDlType = "text/html";
-$("dlFile").addEventListener("click", function(){
-  var html = fileHTML();
-  lastDlText = html; lastDlType = "text/html";
-  dl(new Blob([html], { type: "text/html" }), "index.html");
-  dlStatus("Preparing index.html — if no download starts in a few seconds, use the copy box below.");
-  $("dlText").value = html;
-  $("dlBox").hidden = false;
-});
-$("expData").addEventListener("click", function(){
-  var json = JSON.stringify(state, null, 2);
-  lastDlText = json; lastDlType = "application/json";
-  dl(new Blob([json], { type: "application/json" }), "workout-data-backup.json");
-  dlStatus("Preparing workout-data-backup.json — if no download starts, copy it from the box below.");
-  $("dlText").value = json;
-  $("dlBox").hidden = false;
-});
-$("dlCopy").addEventListener("click", function(){
-  copyText($("dlText").value, $("dlCopy"));
-});
-$("dlOpen").addEventListener("click", function(){
-  var w = window.open("", "_blank");
-  if(!w){ dlStatus("Your browser blocked the pop-up — use Copy the file instead."); return; }
-  w.document.open();
-  w.document.write(lastDlType === "text/html" ? lastDlText : "<pre>" + esc(lastDlText) + "</pre>");
-  w.document.close();
-  dlStatus("File opened in a new tab — use the browser's Share or Save menu to keep it.");
-});
-$("dlHide").addEventListener("click", function(){ $("dlBox").hidden = true; });
-
-function fileHTML(){
-  var clone = document.documentElement.cloneNode(true);
-  var box = clone.querySelector("#dlBox");
-  if(box) box.setAttribute("hidden", "");
-  var st = clone.querySelector("#dlStatus");
-  if(st) st.textContent = "";
-  var ta = clone.querySelector("#dlText");
-  if(ta) ta.textContent = "";
-  clone.querySelectorAll(".pickpanel.open").forEach(function(p){ p.classList.remove("open"); });
-  return "<!doctype html>\n" + clone.outerHTML;
-}
-function dlStatus(msg){ $("dlStatus").textContent = msg; }
-function copyText(text, btn){
-  function done(){
-    dlStatus("Copied — now paste it into a new file named index.html.");
-    if(btn){
-      var old = btn.textContent;
-      btn.textContent = "✓ Copied";
-      setTimeout(function(){ btn.textContent = old; }, 2000);
-    }
-  }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text, done); });
-  } else {
-    fallbackCopy(text, done);
-  }
-}
-function fallbackCopy(text, done){
-  var ta = document.createElement("textarea");
-  ta.value = text;
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.focus();
-  ta.select();
-  try{ document.execCommand("copy"); }catch(e){}
-  ta.remove();
-  done();
-}
-$("impBtn").addEventListener("click", function(){ $("impFile").click(); });
-$("impFile").addEventListener("change", function(){
-  var f = this.files && this.files[0];
-  if(!f) return;
-  var r = new FileReader();
-  r.onload = function(){
-    try{
-      var s = JSON.parse(r.result);
-      if(!s || !s.plan || !s.logs) throw new Error("bad");
-      state = s; save(); editingId = null; render();
-    }catch(e){ alertMsg("That file doesn't look like a workout backup."); }
-  };
-  r.readAsText(f);
-  this.value = "";
-});
-function dl(blob, name){
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 5000);
 }
 
 render();
